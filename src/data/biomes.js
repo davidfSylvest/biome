@@ -159,7 +159,7 @@ export const ARENAS = [
   { id: 'lantern-dark', name: 'Lantern Dark', biome: 'twilight', seed: 31337, bots: () => [bot('lanternfish', 34), bot('gulper', 3), bot('dragonfish', 3), bot('siphon', 8), bot('hagfish', 6)] },
   { id: 'vent-wars', name: 'Vent Wars', biome: 'vents', seed: 40999, bots: () => [bot('ventcrab', 7), bot('dragonfish', 3), bot('boneworm', 10), bot('hagfish', 6), bot('lanternfish', 14)] },
   { id: 'carrion', name: 'Carrion Field', biome: 'whalefall', seed: 52051, bots: () => [bot('hagfish', 5), bot('boneworm', 14), bot('gulper', 3), bot('siphon', 6), bot('dragonfish', 2)] },
-  { id: 'tide-race', name: 'Tide Race', biome: 'tidepools', seed: 60601, bots: () => [bot('mudskipper', 8), bot('shorecrab', 8), bot('glasskrill', 45), bot('pike', 3), bot('heron', 1)] },
+  { id: 'tide-race', name: 'Tide Race', biome: 'tidepools', seed: 60601, bots: () => [bot('mudskipper', 10), bot('shorecrab', 8), bot('glasskrill', 45), bot('pike', 2), bot('heron', 1)] },
 ];
 
 export const biomeById = (id) => BIOMES.find((b) => b.id === id);

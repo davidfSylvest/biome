@@ -455,9 +455,12 @@ export class Renderer {
       const g = c.g, hue = this.hues[c.sp];
       const sp = spriteFor(g, hue, pxPerUnit);
       const vx = c.vx, vy = c.vy;
-      let ang = vx || vy ? Math.atan2(vy, vx) : c.ang ?? 0;
-      c.ang = ang;
-      const flip = Math.abs(ang) > Math.PI / 2 ? -1 : 1;
+      // facing follows horizontal motion (with hysteresis); pitch is clamped so nothing swims nose-up
+      if (vx > 2) c.face = 1; else if (vx < -2) c.face = -1; else c.face = c.face || 1;
+      const flip = c.face;
+      const pitch = Math.max(-0.6, Math.min(0.6, Math.atan2(vy, Math.abs(vx) + 1)));
+      c.pitch = (c.pitch ?? 0) + (pitch - (c.pitch ?? 0)) * 0.15;
+      const ang = flip > 0 ? c.pitch : Math.PI - c.pitch;
       const speed = Math.sqrt(vx * vx + vy * vy);
       c.anim = ((c.anim ?? c.id * 0.37) + (0.04 + speed * 0.006)) % FRAMES;
       const fr = sp.frames[c.anim | 0];

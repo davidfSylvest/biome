@@ -17,10 +17,10 @@ export const JOURNAL_ORDER = ['predation', 'boombust', 'overhunt', 'ageing', 'fe
 // Built-in rival "ghost" species for ranked arenas, so every arena is a fixed, comparable world.
 const R = (c, a) => ({ c, a });
 export const GHOSTS = {
-  'reef-clash': { name: 'Ghost · Reefwraith', hue: 300, diet: 'grazer', depth: 'floor', mutation: 0, count: 14, traits: { size: 2, speed: 3, armour: 2, sense: 3, breed: 3, lifespan: 1, glow: 0, amphib: 0 }, rules: [R('predator_near', 'hide'), R('hungry', 'feed')] },
-  'blue-gauntlet': { name: 'Ghost · Silverbolt', hue: 210, diet: 'filter', depth: 'surface', mutation: 0, count: 30, traits: { size: 1, speed: 4, armour: 0, sense: 3, breed: 4, lifespan: 0, glow: 0, amphib: 0 }, rules: [R('predator_near', 'school'), R('crowded', 'migrate')] },
-  'lantern-dark': { name: 'Ghost · Candlejaw', hue: 30, diet: 'hunter', depth: 'twilight', mutation: 0, count: 4, traits: { size: 3, speed: 2, armour: 1, sense: 2, breed: 2, lifespan: 2, glow: 3, amphib: 0 }, rules: [R('full', 'rest'), R('hungry', 'hunt')] },
+  'reef-clash': { name: 'Ghost · Reefwraith', hue: 300, diet: 'filter', depth: 'deep', mutation: 0, count: 17, traits: { size: 4, speed: 0, armour: 0, sense: 0, breed: 3, lifespan: 2, glow: 3, amphib: 2 }, rules: [R('alone', 'school')] },
+  'blue-gauntlet': { name: 'Ghost · Silverbolt', hue: 210, diet: 'filter', depth: 'deep', mutation: 0, count: 24, traits: { size: 2, speed: 3, armour: 1, sense: 3, breed: 3, lifespan: 4, glow: 0, amphib: 0 }, rules: [] },
+  'lantern-dark': { name: 'Ghost · Candlejaw', hue: 30, diet: 'grazer', depth: 'floor', mutation: 0, count: 21, traits: { size: 1, speed: 2, armour: 0, sense: 2, breed: 3, lifespan: 4, glow: 4, amphib: 0 }, rules: [R('low_light', 'migrate')] },
   'vent-wars': { name: 'Ghost · Kilnshell', hue: 0, diet: 'grazer', depth: 'floor', mutation: 0, count: 10, traits: { size: 2, speed: 1, armour: 3, sense: 3, breed: 3, lifespan: 2, glow: 0, amphib: 0 }, rules: [R('predator_near', 'hide')] },
-  carrion: { name: 'Ghost · Marrowdrift', hue: 60, diet: 'scavenger', depth: 'floor', mutation: 0, count: 10, traits: { size: 2, speed: 2, armour: 1, sense: 4, breed: 3, lifespan: 2, glow: 0, amphib: 0 }, rules: [R('corpse_near', 'feed'), R('predator_near', 'flee')] },
-  'tide-race': { name: 'Ghost · Tidewalker', hue: 120, diet: 'grazer', depth: 'surface', mutation: 0, count: 12, traits: { size: 1, speed: 2, armour: 1, sense: 2, breed: 3, lifespan: 1, glow: 0, amphib: 2 }, rules: [R('predator_near', 'flee'), R('on_land', 'feed'), R('hungry', 'go_land')] },
+  carrion: { name: 'Ghost · Marrowdrift', hue: 60, diet: 'filter', depth: 'deep', mutation: 0, count: 24, traits: { size: 2, speed: 1, armour: 2, sense: 0, breed: 5, lifespan: 1, glow: 1, amphib: 2 }, rules: [] },
+  'tide-race': { name: 'Ghost · Tidewalker', hue: 120, diet: 'scavenger', depth: 'floor', mutation: 0, count: 8, traits: { size: 4, speed: 2, armour: 0, sense: 0, breed: 1, lifespan: 2, glow: 3, amphib: 2 }, rules: [R('food_near', 'breed'), R('full', 'feed'), R('low_light', 'school')] },
 };
