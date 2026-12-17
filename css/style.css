@@ -26,7 +26,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .screen { position: absolute; inset: 0; display: flex; flex-direction: column; padding: calc(14px + var(--safe-top)) 16px calc(14px + var(--safe-bot)); overflow-y: auto; -webkit-overflow-scrolling: touch; animation: fadein .35s ease; }
 .screen > * { flex-shrink: 0; }
-.screen.passthru { pointer-events: none; }
+#ui > .screen.passthru { pointer-events: none; }
 .screen.passthru > * { pointer-events: auto; }
 .scrim { background: linear-gradient(180deg, rgba(2,6,12,.86), rgba(0,0,0,.93)); }
 @keyframes fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }

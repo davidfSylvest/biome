@@ -942,6 +942,7 @@ function sandboxTools(sim, species, hues, legend, chips) {
 
 // ---------------- boot ----------------
 requestAnimationFrame(frame);
+if (/[?&]debug\b/.test(location.search)) window.__biome = { R, loop }; // test hook only
 show('title');
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
 window.addEventListener('error', (e) => console.error('[biome]', e.message));
