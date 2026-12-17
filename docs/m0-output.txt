@@ -1,0 +1,94 @@
+determinism: OK (4215b5b4 / 4215b5b4)
+
+=== Hunter: more speed
+  change: {"speed":5}   naive expectation: a faster hunter catches more and scores higher
+  score  base 326 ± 65 (cv 20%)   variant 340 ± 73 (cv 22%)   effect 0.20 sd
+  survival base 71%  variant 72%   → as expected, NOT significant
+  base causes   : [["Nibbler:crash:starve",14],["Brute:extinct:starve",12],["Krill:crash:eaten",10],["Mossback:crash:starve",8],["Pike:extinct:starve",7],["Lantern:crash:starve",6]]
+  variant causes: [["Nibbler:crash:starve",11],["Lantern:crash:eaten",10],["Krill:crash:eaten",10],["Brute:extinct:starve",10],["Player:crash:prey_crash",8],["Mossback:crash:starve",8]]
+  variant event log (first seed):
+      0:32  Lantern crashed (55 → 24): eaten by Eel after Eel numbers boomed (5 → 10)
+      0:38  Eel crashed (13 → 6): starved after its prey (Lantern) collapsed from 32 to 16
+      0:45  Nibbler crashed (64 → 31): starved because the food patches were stripped bare (it had boomed to 64)
+      0:52  Krill crashed (84 → 40): eaten by Player
+      1:24  Nibbler went extinct: starved because the food patches were stripped bare (it had boomed to 64)
+      1:48  Lantern went extinct: eaten by Pike
+      1:56  Eel went extinct: starved after its prey (Lantern) went extinct at 1:48
+
+=== Hunter: more size
+  change: {"size":4}   naive expectation: a bigger hunter bites harder and scores higher
+  score  base 326 ± 65 (cv 20%)   variant 443 ± 64 (cv 14%)   effect 1.81 sd
+  survival base 71%  variant 81%   → as expected, significant
+  base causes   : [["Nibbler:crash:starve",14],["Brute:extinct:starve",12],["Krill:crash:eaten",10],["Mossback:crash:starve",8],["Pike:extinct:starve",7],["Lantern:crash:starve",6]]
+  variant causes: [["Pike:extinct:eaten",12],["Brute:extinct:starve",11],["Mossback:crash:starve",10],["Nibbler:crash:starve",9],["Krill:crash:starve",8],["Player:extinct:starve",8]]
+  variant event log (first seed):
+      0:34  Nibbler crashed (64 → 31): starved because the food patches were stripped bare (it had boomed to 84)
+      0:38  Lantern crashed (63 → 27): starved because plankton ran out. Too many mouths for the light-fed water (it had boomed to 63)
+      0:48  Pike went extinct: eaten by Player after Player numbers boomed (10 → 16)
+      0:56  Eel went extinct: starved. Lantern was too hard to catch
+      0:57  Krill crashed (100 → 50): starved because plankton ran out. Too many mouths for the light-fed water (it had boomed to 145)
+      1:05  Brute went extinct: starved. Drifter was too hard to catch
+      1:20  Hag crashed (12 → 6): died of old age faster than it could breed
+
+=== Grazer: armour 1 → 4
+  change: {"armour":4}   naive expectation: armour keeps it alive, so it scores higher
+  score  base 670 ± 94 (cv 14%)   variant 479 ± 93 (cv 19%)   effect -2.05 sd
+  survival base 100%  variant 91%   → SURPRISING, significant
+  base causes   : [["Player:boom:",18],["Nibbler:crash:starve",13],["Brute:extinct:starve",11],["Player:crash:starve",10],["Lantern:crash:starve",7],["Krill:crash:starve",7]]
+  variant causes: [["Nibbler:crash:starve",15],["Krill:crash:starve",12],["Brute:extinct:starve",10],["Player:crash:starve",9],["Mossback:crash:starve",7],["Eel:crash:prey_crash",7]]
+  variant event log (first seed):
+      0:27  Player crashed (44 → 16): starved because the food patches were stripped bare (it had boomed to 44)
+      0:27  Nibbler crashed (56 → 26): starved because the food patches were stripped bare (it had boomed to 90)
+      0:51  Krill crashed (112 → 56): starved because plankton ran out. Too many mouths for the light-fed water (it had boomed to 112)
+      0:54  Drifter crashed (21 → 10): starved because plankton ran out. Too many mouths for the light-fed water
+      1:05  Mossback crashed (42 → 21): starved because the food patches were stripped bare (it had boomed to 42)
+      1:28  Hag crashed (16 → 8): died of old age faster than it could breed
+      1:43  Eel crashed (12 → 6): starved after its prey (Lantern) collapsed from 32 to 4
+
+=== Filter: size 1 → 3
+  change: {"size":3}   naive expectation: a bigger filter-feeder escapes small hunters and scores higher
+  score  base 680 ± 114 (cv 17%)   variant 601 ± 71 (cv 12%)   effect -0.83 sd
+  survival base 88%  variant 72%   → SURPRISING, NOT significant
+  base causes   : [["Nibbler:crash:starve",11],["Brute:extinct:starve",10],["Krill:crash:starve",10],["Lantern:extinct:eaten",9],["Mossback:crash:starve",9],["Eel:extinct:starve",7]]
+  variant causes: [["Krill:crash:starve",10],["Player:crash:eaten",10],["Pike:crash:prey_crash",10],["Brute:extinct:starve",10],["Nibbler:crash:starve",9],["Eel:crash:prey_crash",9]]
+  variant event log (first seed):
+      0:40  Nibbler crashed (62 → 30): starved because the food patches were stripped bare (it had boomed to 62)
+      0:46  Lantern crashed (57 → 28): starved because plankton ran out. Too many mouths for the light-fed water (it had boomed to 57)
+      0:55  Krill crashed (105 → 52): starved because plankton ran out. Too many mouths for the light-fed water (it had boomed to 105)
+      1:34  Eel crashed (12 → 6): starved after its prey (Lantern) collapsed from 31 to 3
+      2:00  Eel went extinct: starved after its prey (Lantern) collapsed from 8 to 4
+      2:07  Nibbler went extinct: an ageing population with no births. Nobody had the energy to breed
+      2:18  Pike went extinct: starved. Krill was too hard to catch
+
+=== Filter: speed 2 → 4
+  change: {"speed":4}   naive expectation: a faster prey animal escapes more and scores higher
+  score  base 680 ± 114 (cv 17%)   variant 717 ± 88 (cv 12%)   effect 0.36 sd
+  survival base 88%  variant 100%   → as expected, NOT significant
+  base causes   : [["Nibbler:crash:starve",11],["Brute:extinct:starve",10],["Krill:crash:starve",10],["Lantern:extinct:eaten",9],["Mossback:crash:starve",9],["Eel:extinct:starve",7]]
+  variant causes: [["Nibbler:crash:starve",11],["Krill:crash:starve",10],["Mossback:crash:starve",10],["Lantern:crash:eaten",9],["Brute:extinct:starve",8],["Hag:extinct:old",7]]
+  variant event log (first seed):
+      0:14  Drifter crashed (14 → 7): eaten by Brute after Brute numbers boomed (4 → 7)
+      0:28  Lantern crashed (52 → 26): eaten by Pike after Pike numbers boomed (6 → 11)
+      0:40  Krill crashed (134 → 65): starved because plankton ran out. Too many mouths for the light-fed water (it had boomed to 134)
+      0:41  Nibbler crashed (62 → 31): starved because the food patches were stripped bare (it had boomed to 62)
+      0:55  Lantern went extinct: starved because plankton ran out. Too many mouths for the light-fed water (it had boomed to 52)
+      1:00  Drifter crashed (19 → 9): starved because plankton ran out. Too many mouths for the light-fed water
+      1:20  Brute went extinct: starved after its prey (Drifter) collapsed from 19 to 8
+
+=== Grazer: armour 1 → 4, with a seabed hunter
+  change: {"armour":4}   naive expectation: armour keeps it alive, so it scores higher
+  score  base 349 ± 83 (cv 24%)   variant 553 ± 104 (cv 19%)   effect 2.17 sd
+  survival base 40%  variant 93%   → as expected, significant
+  base causes   : [["Nibbler:crash:starve",12],["Nibbler:extinct:starve",11],["Hag:extinct:eaten",10],["Player:extinct:starve",10],["Player:crash:starve",10],["Mossback:crash:starve",7]]
+  variant causes: [["Player:boom:",13],["Mossback:crash:starve",13],["Player:crash:starve",10],["Nibbler:crash:starve",9],["Nibbler:extinct:starve",9],["Eel:extinct:prey_gone",7]]
+  variant event log (first seed):
+      0:25  Nibbler crashed (25 → 10): starved because the food patches were stripped bare
+      0:30  Player crashed (50 → 25): starved because the food patches were stripped bare (it had boomed to 50)
+      0:40  Mossback crashed (44 → 22): starved because the food patches were stripped bare (it had boomed to 58)
+      0:44  Nibbler went extinct: starved because the food patches were stripped bare
+      0:47  Lantern crashed (58 → 29): starved because plankton ran out. Too many mouths for the light-fed water (it had boomed to 58)
+      0:53  Brute crashed (15 → 7): starved after its prey (Hag) collapsed from 8 to 1
+      1:06  Hag went extinct: an ageing population with no births. Nobody had the energy to breed
+
+M0 RESULT: 1 experiment(s) surprising + significant + low-variance: Grazer: armour 1 → 4
+PASS
