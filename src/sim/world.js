@@ -73,6 +73,23 @@ export function buildWorld(biome, seed) {
       if (dx * dx + dy * dy <= rr * rr) rock[gy * RCOLS + gx] = 0;
     }
   }
+  // rocks must rest on something: drop any cell not connected to a cell that touches the ground
+  {
+    const keep = new Uint8Array(RCOLS * RROWS), stack = [];
+    for (let gy = 0; gy < RROWS; gy++) for (let gx = 0; gx < RCOLS; gx++) {
+      const i = gy * RCOLS + gx;
+      if (rock[i] && (gy + 1) * RK >= groundY[Math.min(NCOL - 1, ((gx * RK + RK / 2) / COL) | 0)] - 4) { keep[i] = 1; stack.push(i); }
+    }
+    while (stack.length) {
+      const i = stack.pop(), gx = i % RCOLS, gy = (i / RCOLS) | 0;
+      for (const [nx, ny] of [[gx - 1, gy], [gx + 1, gy], [gx, gy - 1], [gx, gy + 1]]) {
+        if (nx < 0 || ny < 0 || nx >= RCOLS || ny >= RROWS) continue;
+        const j = ny * RCOLS + nx;
+        if (rock[j] && !keep[j]) { keep[j] = 1; stack.push(j); }
+      }
+    }
+    rock.set(keep);
+  }
   const vents = (biome.vents || []).map((x) => ({ x: x * FP, y: (groundY[(x / COL) | 0] - 10) * FP }));
   for (const v of vents) patches.push({ x: v.x, y: v.y - 50 * FP, r: 70 * FP, cap: 200000, amt: 200000, land: false, glow: true, regen: 60, rate: 300, vent: true });
 
@@ -138,13 +155,14 @@ export class Env {
 
   updateCaps(t) {
     const base = this.biome.plankton ?? 16000;
-    const band = this.bandY(t);
+    const band = this.bandY(t), fb = this.biome.foodBand;
     for (let r = 0; r < PROWS; r++) for (let c = 0; c < PCOLS; c++) {
       const x = c * PC + PC / 2, y = r * PC + PC / 2;
       const i = r * PCOLS + c;
       if (!this.isWaterU(x, y)) { this.pcap[i] = 0; continue; }
-      let cap = Math.trunc((base * this.lightAt(y)) / 100);
+      let cap = Math.trunc((base * (35 + Math.trunc((65 * this.lightAt(y)) / 100))) / 100);
       if (band >= 0) cap = Math.trunc((base * Math.max(10, 100 - Math.trunc((Math.abs(y - band) * 100) / 260))) / 100);
+      else if (fb) cap = Math.trunc((base * Math.max(8, 100 - Math.trunc((Math.abs(y - fb.y) * 100) / fb.w))) / 100); // food layer (marine snow, scattering layer)
       this.pcap[i] = cap;
     }
   }

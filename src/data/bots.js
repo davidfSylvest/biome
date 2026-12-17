@@ -108,5 +108,5 @@ export function bot(id, count, over = {}) {
   const b = BOTS[id];
   if (!b) throw new Error('unknown bot ' + id);
   const M = 2 + b.traits.size * 2;
-  return { ...JSON.parse(JSON.stringify(b)), id, count: count ?? Math.max(4, Math.round((DEFAULT_COUNT[b.diet] * 6) / (M + 4))), ...over };
+  return { ...JSON.parse(JSON.stringify(b)), id, resident: true, count: count ?? Math.max(4, Math.round((DEFAULT_COUNT[b.diet] * 6) / (M + 4))), ...over };
 }

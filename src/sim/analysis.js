@@ -35,14 +35,19 @@ export function score(sim, idx) {
   const share = all > 0 ? mine / all : 0;
   const ratio = share * n;
   const deps = dependents(sim, idx);
-  let othersAlive = 0;
-  for (const s of sim.species) if (s.idx !== idx && s.pop > 0) othersAlive++;
+  // balance: how much of the run the other species spent present (residents can drift back in,
+  // so a time average rewards a world that never collapsed, not one that was refilled)
+  let present = 0, samples = 0;
+  for (const r of H) { samples++; for (let j = 0; j < n; j++) if (j !== idx && r.sp[j].pop > 1) present++; }
+  const othersAlive = samples ? present / samples : 0;
   const parts = {
     survival: Math.round(250 * survival),
     biomass: Math.round(400 * Math.min(1, ratio / 2.5)),
     web: Math.min(200, deps.length * 70),
     balance: n > 1 ? Math.round((150 * othersAlive) / (n - 1)) : 150,
   };
+  // An extinct species only earns the other parts for the share of the run it was actually there.
+  if (survival < 1) for (const k of ['biomass', 'web', 'balance']) parts[k] = Math.round(parts[k] * survival);
   return { total: parts.survival + parts.biomass + parts.web + parts.balance, parts, share, deps, survival };
 }
 
@@ -141,8 +146,13 @@ export function events(sim, upTo = Infinity) {
       }
       if (p === 0 && k > 0 && H[k - 1].sp[i].pop > 0) {
         const why = explainDecline(sim, i, r.t);
-        out.push({ t: r.t, sp: i, kind: 'extinct', cause: why.cause, text: `${sp.def.name} went extinct: ${why.text}` });
-        break;
+        out.push({ t: r.t, sp: i, kind: 'extinct', cause: why.cause, text: `${sp.def.name} ${sp.immigrant ? 'died out here' : 'went extinct'}: ${why.text}` });
+        if (!sp.immigrant) break;
+        peak = 0; crashed = true;
+      }
+      if (r.sp[i].imm > 0 && k > 0 && H[k - 1].sp[i].pop <= 1) {
+        out.push({ t: r.t, sp: i, kind: 'return', text: `${sp.def.name}: ${r.sp[i].imm} drifted in from open water` });
+        peak = p; peakT = r.t; crashed = true;
       }
     }
   }

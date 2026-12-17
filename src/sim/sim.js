@@ -4,6 +4,7 @@ import { Env, W, H, FP, PC } from './world.js';
 import { derive, canEatStats, MUTATION_PERMILLE, TRAITS, TRAIT_MAX, TRAIT_COST } from './species.js';
 
 export const TPS = 20;
+const IMM_EVERY = 300; // ticks between immigration checks (15 s)
 export const SP_CAP = 220;
 export const TOTAL_CAP = 800;
 export const DEATH = { starve: 1, eaten: 2, old: 3, strand: 4, heat: 5 };
@@ -26,7 +27,7 @@ export function isqrt(n) {
 }
 
 function newStats() {
-  return { births: 0, d: [0, 0, 0, 0, 0, 0], eatenBy: {}, food: { pl: 0, pa: 0, co: 0, pr: 0 } };
+  return { births: 0, imm: 0, d: [0, 0, 0, 0, 0, 0], eatenBy: {}, food: { pl: 0, pa: 0, co: 0, pr: 0 } };
 }
 
 export class Sim {
@@ -40,12 +41,16 @@ export class Sim {
     this.rng = new Rng(this.seed);
     this.env = new Env(this.biome, this.seed);
     this.duration = cfg.duration ?? this.biome.duration ?? 3600;
+    this.metab = this.biome.metab ?? 100;
+    this.fx = null; // cosmetic event queue, filled only when a renderer attaches one
     this.tick = 0;
     this.nextId = 1;
     this.species = cfg.species.map((s, i) => ({
       def: s, idx: i, rules: s.rules || [], mutation: MUTATION_PERMILLE[s.mutation | 0] ?? 0,
       base: derive(s.traits, s.diet), depthFrac: DEPTH_FRAC[s.depth] ?? 3,
       pop: 0, alive: true, extinctAt: -1, peak: 0, cur: newStats(),
+      // Residents (not the player, not ghost rivals) trickle back in from open water when they collapse.
+      immigrant: cfg.immigration ? !!cfg.immigration[i] : !!s.resident && !s.ghost,
     }));
     this.n = this.species.length;
     // cumulative food web: foodFrom[eater][source] energy (source = species index)
@@ -151,6 +156,7 @@ export class Sim {
     if (t % 4 === 0) env.growPlankton();
     if (t % 4 === 1) this.growPatches();
     this.updateCorpses();
+    if (t % IMM_EVERY === IMM_EVERY / 2 && t > IMM_EVERY) this.immigrate();
     this.rebuildHash();
 
     const cs = this.creatures;
@@ -166,6 +172,18 @@ export class Sim {
     cs.length = j;
     this.tick++;
     if (this.tick % TPS === 0) this.record();
+  }
+
+  /** A collapsed resident population is topped up by a pair of adults drifting in from outside the frame. */
+  immigrate() {
+    for (const sp of this.species) {
+      if (!sp.immigrant || sp.pop >= 2) continue;
+      const g = sp.base;
+      for (let k = 0; k < 2; k++) {
+        const c = this.spawn(sp, g, null, (g.maxE * 7) / 10 | 0, g.maturity);
+        if (c) { sp.cur.imm++; sp.pop++; sp.alive = true; }
+      }
+    }
   }
 
   run(ticks) { for (let i = 0; i < ticks && !this.done(); i++) this.step(); }
@@ -248,12 +266,12 @@ export class Sim {
     c.kinN = kinN; c.kx = kx; c.ky = ky; c.kvx = kvx; c.kvy = kvy; c.close = close;
     // in the dark, finding a mate takes longer unless you glow
     c.mate = sp.pop >= 2 ? 1 : 0;
-    c.darkCd = light < 50 ? Math.max(0, 60 - g.glow * 15) : 0;
+    c.darkCd = light < 50 ? Math.max(0, 30 - g.glow * 8) : 0;
     const ctx = { threat, prey, lure, crowd, light, corpse: null, cD: 1e18, patch: null };
     if (g.diet === 'scavenger' || sp.rules.some((r) => r.c === 'corpse_near')) {
-      const cr = (g.diet === 'scavenger' ? senseFp * 2 : senseFp);
+      const cr = (g.diet === 'scavenger' ? g.senseR * FP * 2 : senseFp); // scavengers hunt by smell, not sight
       for (const k of this.corpses) {
-        const dx = k.x - c.x, dy = k.y - c.y, d2 = dx * dx + dy * dy;
+        const dx = k.x - c.x, dy = k.y - c.y, d2 = k.big ? (dx * dx + dy * dy) >> 4 : dx * dx + dy * dy;
         if (d2 < cr * cr && d2 < ctx.cD) { ctx.corpse = k; ctx.cD = d2; }
       }
     }
@@ -351,6 +369,7 @@ export class Sim {
     const cost = (g.maxE * 50) / 100 | 0;
     c.e -= cost;
     c.cd = g.breedCd + Math.trunc((g.breedCd * (c.darkCd | 0)) / 100);
+    if (this.fx && this.fx.length < 200) this.fx.push({ x: c.x, y: c.y, type: 'birth' });
     const each = ((cost * 85) / 100 / g.litter) | 0;
     for (let i = 0; i < g.litter; i++) {
       const ng = this.mutate(sp, g);
@@ -427,7 +446,7 @@ export class Sim {
     const xu = c.x >> 4, yu = c.y >> 4;
     switch (g.diet) {
       case 'hunter':
-        if (ctx.prey && c.e * 100 < g.maxE * 55 && c.atk <= 20) { this.setMove(c, A.hunt, ctx.prey.x, ctx.prey.y, 100, ctx.prey); return true; }
+        if (ctx.prey && c.e * 100 < g.maxE * 65 && c.atk <= 20) { this.setMove(c, A.hunt, ctx.prey.x, ctx.prey.y, 100, ctx.prey); return true; }
         if (g.glow >= 2 && ctx.light < 50) { // ambush: hang still and let the lure work
           this.setMove(c, A.feed, c.x, c.y, 8);
           return true;
@@ -596,6 +615,7 @@ export class Sim {
     // metabolism
     const v2 = c.vx * c.vx + c.vy * c.vy;
     let up = g.upkeep + ((g.M * v2) / 320 | 0);
+    if (this.metab !== 100) up = (up * this.metab) / 100 | 0; // cold deep water slows every metabolism
     if (c.age < g.maturity) up >>= 1;
     if (c.act === A.rest || c.hidden) up = (up * 70) / 100 | 0;
     // pressure/temperature adaptation: living far from your preferred depth is costly
@@ -668,7 +688,7 @@ export class Sim {
     p.hp -= chance + 300;
     if (p.hp <= 0) {
       h.atk = 140; // handling time: digesting
-      const gain = Math.min(h.g.maxE - h.e, p.g.M * 11000 + (Math.max(0, p.e) / 2 | 0));
+      const gain = Math.min(h.g.maxE - h.e, p.g.M * 15000 + (Math.max(0, p.e) / 2 | 0));
       h.e += Math.max(0, gain);
       const hs = this.species[h.sp];
       hs.cur.food.pr += gain;
@@ -689,6 +709,7 @@ export class Sim {
     const sp = this.species[c.sp];
     sp.cur.d[cause]++;
     sp.pop--;
+    if (this.fx && this.fx.length < 200) this.fx.push({ x: c.x, y: c.y, type: cause === DEATH.eaten ? 'kill' : 'death' });
     const e = cause === DEATH.eaten ? c.g.M * 1500 : c.g.M * 4000;
     this.corpses.push({ x: c.x, y: c.y, e, M: c.g.M, sp: c.sp, big: 0 });
   }
