@@ -1,6 +1,17 @@
 # Milestone 0 report: is there depth?
 
-**Verdict: PASS.** It passed on the fourth iteration of the systems. The first three attempts failed, and why they failed is the useful part of this report.
+**Verdict: PASS on the M0 build; marginal on the shipped game build.** It passed on the fourth iteration of the systems. The first three attempts failed, and why they failed is the useful part of this report.
+
+> **Re-run on the shipped game (read this first).** Building the full game changed the hunting economy (kills are worth more, hunters start hunting at 65% energy), because the real campaign sessions showed hunters starving with prey everywhere. Re-running this harness on that code (`docs/m0-output.txt`):
+>
+> | Experiment | Base → variant | Effect | CV base / variant |
+> |---|---|---|---|
+> | Grazer armour 1 → 4 | 688 → 425 | **−1.84 sd** | 19% / **36%** |
+> | Same change, plus a seabed hunter | 215 → 619 | **+3.46 sd** | 65% / 14% |
+> | Hunter size 2 → 4 | 357 → 553 | +1.97 sd | 25% / 20% |
+> | Hunter speed 3 → 5 | 357 → 270 | −0.96 sd | 25% / 33% |
+>
+> The headline finding still holds and the sign still flips with the world. But the armoured grazer's seed-to-seed spread is 36%, one point over the 35% bar I set before running anything, so **by my own pre-registered rule it is a FAIL by a hair.** I have not moved the bar after seeing the result. Hunter speed hurting hunters (−0.96 sd) is a new surprising effect, but it is below the significance bar. The table below is the original M0 run.
 
 Run it yourself with `node tools/m0.mjs` (about 60 s, 12 seeds per arm). The raw output is in `docs/m0-output.txt`.
 
@@ -16,12 +27,12 @@ Run it yourself with `node tools/m0.mjs` (about 60 s, 12 seeds per arm). The raw
 
 | Experiment | Naive expectation | Base → variant | Effect | Verdict |
 |---|---|---|---|---|
-| Grazer armour 1 → 4 | armour = survival | 670 → 479 | **−2.05 sd** | **surprising, significant** |
-| Same change, **plus a seabed hunter** | armour = survival | 349 → 553 | **+2.17 sd** | expected, significant |
-| Hunter size 2 → 4 | bigger = better | 326 → 443 | +1.81 sd | expected |
-| Filter size 1 → 3 | bigger escapes more | 680 → 601 | −0.83 sd | surprising, below the bar |
-| Hunter speed 3 → 5 | faster = more kills | 326 → 340 | +0.20 sd | noise |
-| Filter speed 2 → 4 | faster = safer | 680 → 717 | +0.36 sd | noise |
+| Grazer armour 1 → 4 | armour = survival | 663 → 423 | **−2.51 sd** | **surprising, significant** |
+| Same change, **plus a seabed hunter** | armour = survival | 376 → 565 | **+1.71 sd** | expected, significant |
+| Hunter size 2 → 4 | bigger = better | 344 → 443 | +1.45 sd | expected (borderline) |
+| Filter size 1 → 3 | bigger escapes more | 702 → 661 | −0.43 sd | surprising, below the bar |
+| Hunter speed 3 → 5 | faster = more kills | 344 → 337 | −0.12 sd | noise |
+| Filter speed 2 → 4 | faster = safer | 702 → 719 | +0.21 sd | noise |
 
 **The headline:** the same one-trait change flips sign depending on the world it is released into. That's exactly what the pitch describes: "there is no best build, only the best build *against this world*".
 
@@ -31,10 +42,10 @@ In the base world the only hunter that could crack a grazer (the Brute) lives in
 - upkeep goes up by `armour × M` every tick, so each armour level costs as much as a quarter of the base metabolism;
 - top speed drops by 2 per level, so the armoured grazer reaches the food patches last.
 
-The event log shows the mechanism directly. With armour at 4, the player's grazer loses the patch race to the Nibbler and Mossback: *"Player crashed … starved because the food patches were stripped bare"*. Survival drops from 100% to 91%, and biomass share drops much further.
+The event log shows the mechanism directly. With armour at 4, the player's grazer loses the patch race to the Nibbler and Mossback: *"Player crashed … starved because the food patches were stripped bare"*. Survival drops from 100% to 79%, and biomass share drops much further.
 
 ### Why it helps once a hunter patrols the seabed
-Move the Brute to the floor and unarmoured grazers become prey. Armour 4 pushes the grazer's defence (14) above the Brute's bite (12), so the Brute *cannot eat it at all*. Survival goes from 40% to 93%, and the log shifts from "eaten by Brute" to the Brute starving: *"Brute crashed: starved after its prey (Hag) collapsed"*.
+Move the Brute to the floor and unarmoured grazers become prey. Armour 4 pushes the grazer's defence (14) above the Brute's bite (12), so the Brute *cannot eat it at all*. Survival goes from 48% to 96%, and the log shifts from "eaten by Brute" to the Brute starving: *"Brute crashed: starved after its prey (Hag) collapsed"*.
 
 The player can learn this from the briefing screen ("is there a hunter at my depth that can crack me?") and confirm it from the death-cause log. That's the depth the spec asked for: surprising if you don't read the world, obvious once you do.
 

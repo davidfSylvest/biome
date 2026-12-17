@@ -1,5 +1,5 @@
 // Offline-first service worker: cache the app shell, serve it when the network is gone.
-const CACHE = 'biome-v1.0.0';
+const CACHE = 'biome-v1.0.1';
 const SHELL = [
   './', './index.html', './css/style.css', './manifest.webmanifest', './assets/icon.svg',
   './src/ui/app.js', './src/ui/dom.js', './src/ui/graph.js', './src/store.js', './src/net.js',

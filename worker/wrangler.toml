@@ -1,0 +1,15 @@
+name = "biome"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+
+# Create the namespace in the Cloudflare dashboard (Workers & Pages → KV → Create),
+# then paste its id here.
+[[kv_namespaces]]
+binding = "BIOME"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+
+[vars]
+# "1" = the server re-simulates every submitted score (needs the paid Workers plan's CPU limit).
+VERIFY = "0"
+# Lock CORS to your game's origin, e.g. "https://you.github.io"
+ALLOW_ORIGIN = "*"

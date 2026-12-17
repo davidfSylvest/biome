@@ -739,7 +739,12 @@ export class Sim {
   snapshot() {
     return {
       tick: this.tick, rng: this.rng.s, nextId: this.nextId,
-      creatures: this.creatures.map((c) => ({ ...c, g: c.g.key, gt: TRAITS.map((k) => c.g[k]), tgt: c.tgt ? c.tgt.id : 0 })),
+      // everything by value: targets and patches by id/index, newborns not yet merged included
+      creatures: this.creatures.concat(this.born).map((c) => ({
+        ...c, g: c.g.key, gt: TRAITS.map((k) => c.g[k]), born: this.born.includes(c) ? 1 : 0,
+        tgt: c.tgt ? (c.tgt.dead ? { id: c.tgt.id, x: c.tgt.x, y: c.tgt.y, dead: c.tgt.dead, sp: c.tgt.sp } : c.tgt.id) : 0,
+        patch: c.patch ? this.env.patches.indexOf(c.patch) : -1,
+      })),
       corpses: this.corpses.map((k) => ({ ...k })),
       plankton: this.env.plankton.slice(), patches: this.env.patches.map((p) => p.amt),
       waterTop: this.env.waterTop.slice(), level: this.env.level, pcap: this.env.pcap.slice(),
@@ -750,16 +755,18 @@ export class Sim {
   restore(s) {
     this.tick = s.tick; this.rng.s = s.rng; this.nextId = s.nextId;
     const byId = new Map();
-    this.creatures = s.creatures.map((o) => {
+    const all = s.creatures.map((o) => {
       const t = {};
       TRAITS.forEach((k, i) => (t[k] = o.gt[i]));
-      const c = { ...o, g: derive(t, this.species[o.sp].def.diet) };
+      const c = { ...o, g: derive(t, this.species[o.sp].def.diet), patch: o.patch >= 0 ? this.env.patches[o.patch] : null };
       delete c.gt;
       byId.set(c.id, c);
       return c;
     });
-    for (const c of this.creatures) c.tgt = c.tgt ? byId.get(c.tgt) || null : null;
-    this.born = [];
+    for (const c of all) c.tgt = !c.tgt ? null : typeof c.tgt === 'object' ? { ...c.tgt } : byId.get(c.tgt) || null;
+    this.creatures = all.filter((c) => !c.born);
+    this.born = all.filter((c) => c.born);
+    for (const c of all) delete c.born;
     this.corpses = s.corpses.map((k) => ({ ...k }));
     this.env.plankton.set(s.plankton);
     s.patches.forEach((a, i) => (this.env.patches[i].amt = a));

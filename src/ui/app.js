@@ -14,7 +14,7 @@ import { h, btn, stars, sheet, toast, confirmSheet } from './dom.js';
 import * as store from '../store.js';
 import * as net from '../net.js';
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const RUN_TICKS = 3600; // 3 minutes of sim time per scored run
 const ui = document.getElementById('ui');
 const canvas = document.getElementById('world');
@@ -605,6 +605,7 @@ const SCREENS = {
         const entry = { score: sc.total, name: s.draft.name, player: S.settings.playerName || 'You', code };
         L.rank = store.recordArena(s.arena, entry);
         L.recorded = true;
+        if (net.online() && s.mode === 'weekly') net.submitSpecies(s.arena.slice(7), code, s.draft.name); // join next visitors' world
         if (net.online()) net.submitScore(s.arena, { ...entry, seed: s.seed }).then((r) => { if (r && rankEl) rankEl.textContent += ` · global #${r.rank ?? '?'}`; });
       }
       var rankEl = h('p', { class: 'small muted center' }, L.rank ? `Local rank #${L.rank} in ${s.title}` : `Not in your local top 10 for ${s.title}`);
